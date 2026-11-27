@@ -1,13 +1,10 @@
 import pandas as pd
 import plotly.express as px
-import joblib
 from pathlib import Path
 from django.conf import settings
 
-# Load dataset and model
-df = pd.read_csv("Disaster_Zones.csv")
-model_path = Path(settings.BASE_DIR) / "danger_zone_model.pkl"
-model = joblib.load(model_path)
+# Load dataset
+df = pd.read_csv(Path(settings.BASE_DIR) / "Disaster_Zones.csv")
 
 
 # Aliases for common country names → always map to canonical

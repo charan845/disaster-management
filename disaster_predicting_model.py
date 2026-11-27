@@ -1,3 +1,4 @@
+from pathlib import Path
 import pandas as pd
 import numpy as np
 from sklearn.metrics import accuracy_score,classification_report,confusion_matrix
@@ -9,7 +10,9 @@ from sklearn.preprocessing import OneHotEncoder,StandardScaler
 #helps in keeping preprocessing model together so that i can integrate it in django later on
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
-df=pd.read_csv("Disaster_Zones.csv")
+
+BASE_DIR = Path(__file__).resolve().parent
+df=pd.read_csv(BASE_DIR / "Disaster_Zones.csv")
 df=df.dropna()
 print(df.head())
 #Features of the model:
@@ -20,8 +23,7 @@ df["Fatalities"] = np.log1p(df["Fatalities"])
 # Keep Danger_Score as float
 df["Danger_Score"] = pd.to_numeric(df["Danger_Score"], errors="coerce").fillna(0)
 X=df[['Disaster_Type','Location','Magnitude','Fatalities','Economic_Loss($)','Danger_Score']]
-Y=df[['Zone_Category']]
-df["Danger_Score"] = pd.to_numeric(df["Danger_Score"], errors="coerce").fillna(0).astype(int)
+Y=df['Zone_Category']
 preprocessor=ColumnTransformer(
     transformers=[
         ('preprocess',OneHotEncoder(handle_unknown='ignore'),['Disaster_Type','Location']),
@@ -40,5 +42,6 @@ print(f"Accuracy :{accuracy_score(Y_test,y_pred )}")
 print(f"Classification report:\n{classification_report(Y_test,y_pred)}")
 print(f"Confusion matrix:\n:{confusion_matrix(Y_test,y_pred)}")
 #For integrating this model later in django
-joblib.dump(model, "danger_zone_model.pkl")
-print("Model saved as danger_zone_model.pkl")
+model_output_path = BASE_DIR / "danger_zone_model.pkl"
+joblib.dump(model, model_output_path)
+print(f"Model saved as {model_output_path}")

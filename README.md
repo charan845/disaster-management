@@ -57,11 +57,15 @@ This is important to implement the Django :
 
 1. Create a virtual environment and activate it.  
 2. Install the required Python libraries using `pip install -r requirements.txt`.  
-3. Place the dataset file **`Disaster_Zones.csv`** in the project directory.  
-4. Place the trained model file **`danger_zone_model.pkl`** in the same directory.  
+3. Ensure **`Disaster_Zones.csv`**, **`custom.geo_small.json`**, and **`danger_zone_model.pkl`** are in the project root directory.  
+4. Set optional environment variables as needed:
+   - `GOOGLE_API_KEY` – Gemini API key for the "Explain Graph" feature
+   - `GOOGLE_OAUTH_CLIENT_ID` & `GOOGLE_OAUTH_CLIENT_SECRET` – Google login via `django-allauth`
+   - `EMAIL_HOST_USER` & `EMAIL_HOST_PASSWORD` – SMTP credentials for password reset emails
+   - `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` – production settings
 5. Run database migrations with `python manage.py migrate`.  
 6. Start the Django development server using `python manage.py runserver` in command prompt.  
-7. Open the web application in your browser by the local link generated in the commandprompt.  
+7. Open the web application in your browser at `http://127.0.0.1:8000/`.  
 
 ---
 

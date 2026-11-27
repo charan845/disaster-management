@@ -9,9 +9,9 @@ from django.conf import settings
 
 
 def generate_map():
-    # ---- all your existing code (unchanged) ----
-    df = pd.read_csv("Disaster_Zones.csv")
-    model_path = Path(settings.BASE_DIR) / "danger_zone_model.pkl"
+    base_dir = Path(settings.BASE_DIR)
+    df = pd.read_csv(base_dir / "Disaster_Zones.csv")
+    model_path = base_dir / "danger_zone_model.pkl"
     model = joblib.load(model_path)
 
     name_mapping = {
@@ -42,7 +42,7 @@ def generate_map():
           .reset_index()
     )
 
-    with open("custom.geo_small.json", "r", encoding="utf-8") as f:
+    with open(base_dir / "custom.geo_small.json", "r", encoding="utf-8") as f:
         geojson_data = json.load(f)
 
     all_countries = [f["properties"]["admin"] for f in geojson_data["features"]]
@@ -148,7 +148,6 @@ def generate_map():
 
 
     #  instead of fig.show()
-    import plotly.io as pio
     return pio.to_html(fig, full_html=False, config={"responsive": True})
 
 

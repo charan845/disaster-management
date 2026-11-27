@@ -2,17 +2,10 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
+from django.conf import settings
 from dangerplot import generate_map
-import risks_perlocation
-from django.utils.safestring import mark_safe
-from .forms import CustomUserCreationForm
-from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
-from django.conf import settings
-import json
-import os
 from risks_perlocation import analyze_country, country_aliases, df
-from django.conf import settings
+from .forms import CustomUserCreationForm
 
 
 
@@ -29,7 +22,6 @@ def worldmap(request):
     chart_html = generate_map()
     return render(request, "disasterpredictor/worldmap.html", {"chart": chart_html})
 
-countries_list = risks_perlocation.df["Location"].dropna().unique().tolist()
 
 @login_required
 def country_analysis(request):
@@ -101,16 +93,7 @@ def custom_logout(request):
     logout(request)
     messages.success(request, "✅ You have been logged out successfully.")
     return redirect("index")
-# Initialize Gemini client
-
-  # ✅ must include "models/"
-from risks_perlocation import analyze_country
-from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
-from django.shortcuts import render
-from risks_perlocation import analyze_country, df, country_aliases
-from django.views.decorators.csrf import csrf_exempt
-
+# Initialize Gemini client (must include "models/")
 model_name = "models/gemini-2.0-flash-001"
 _gemini_client = None
 
@@ -134,31 +117,33 @@ def build_country_analysis(country):
     """
     summary, fig = analyze_country(country)
     if summary is None or fig is None:
-        return None, None, None  # ✅ return 3 values
+        return None, None, None
 
     table_html = summary.to_html(classes="table table-bordered", index=False)
-    chart_html = fig.to_html(full_html=False, include_plotlyjs=False)
+    chart_html = fig.to_html(full_html=False)
 
-    return table_html, chart_html, summary  # ✅ 3 values
+    return table_html, chart_html, summary
 
-@csrf_exempt
+@login_required
 def explain_graph(request):
-    explanation, country, table_html, chart_html = None, None, None, None
+    explanation, country, table_html, chart_html, error = None, None, None, None, None
     countries = sorted(df["Location"].dropna().unique().tolist())
 
     if request.method == "POST":
-        country = request.POST.get("country")
-        action = request.POST.get("action")  # ✅ detect which button was pressed
+        country = (request.POST.get("country") or "").strip()
+        action = request.POST.get("action")
 
         if action == "analyze":
-            # Just show table + chart
             table_html, chart_html, summary = build_country_analysis(country)
+            if summary is None:
+                error = "No data available for this country."
 
         elif action == "explain":
-            # Build summary, then call Gemini
             table_html, chart_html, summary = build_country_analysis(country)
 
-            if summary is not None and not summary.empty:
+            if summary is None or summary.empty:
+                error = "No data available for this country."
+            else:
                 table_summary = "\n".join(
                     f"{row['Disaster_Type']}: Count={row['Count']}, "
                     f"Z-Score={row['z_score']:.2f}, Risk={row['Risk_Level']}"
@@ -207,6 +192,7 @@ Here is the data summary:
         "table": table_html,
         "chart": chart_html,
         "explanation": explanation,
+        "error": error,
         "countries": countries,
         "country_aliases": country_aliases,
     })

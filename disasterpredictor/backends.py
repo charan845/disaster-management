@@ -5,12 +5,10 @@ User = get_user_model()
 
 class EmailBackend(ModelBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
-        try:
-            # here username is actually email
-            user = User.objects.get(email=username)
-        except User.DoesNotExist:
+        if not username or not password:
             return None
-        else:
-            if user.check_password(password) and self.user_can_authenticate(user):
-                return user
+        email = username.strip()
+        user = User.objects.filter(email__iexact=email).first()
+        if user is not None and user.check_password(password) and self.user_can_authenticate(user):
+            return user
         return None
